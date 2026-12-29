@@ -91,8 +91,8 @@ main{padding:.5rem 1.25rem calc(var(--nav-h) + 2.5rem + env(safe-area-inset-bott
 .hero p{color:var(--hero-muted)}.hero .cnt{font-size:.875rem;margin-top:.15rem}.hero .sum1{margin-bottom:1.25rem}
 /* 접시가 카드 모서리 밖으로 살짝 나가게 놓는다 */
 .hero.pic{position:relative;overflow:hidden;padding-top:1.4rem}.hero.pic>*{position:relative}
-.hero.pic>.dish{position:absolute;width:236px;height:236px;top:-62px;right:-58px}
-.hero.pic>.name{margin-top:var(--drop,5.6rem)}.hero.pic>.cnt+.name{--drop:4.2rem}
+.hero.pic>.dish{position:absolute;width:212px;height:212px;top:-64px;right:-54px}
+.hero.pic>.name{margin-top:var(--drop,6.2rem)}.hero.pic>.cnt+.name{--drop:4.7rem}
 .uses{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.25rem}
 .use{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .7rem .35rem .5rem;border-radius:var(--r-s);background:var(--hero-chip);font-size:.9rem;font-weight:500;white-space:nowrap}
 .use b{color:var(--hot);font-weight:700}
@@ -588,7 +588,7 @@ function viewRecipe() {
   let card;
   if (a) {
     const r = a.r, buy = toBuy(a);
-    card = `<article class="stack card"><section class="hero pic">${dish(r.id)}<div class="kick num">${ic('clock','s')}${r.t}분 · ${r.lv}</div><p class="cnt num">추천 ${pass.length}개 중 ${ui.rec+1}번째</p><h3 class="name">${r.n}</h3>
+    card = `<article class="stack card"><section class="hero pic">${dish(r.id)}<div class="kick num">${ic('clock','s')}${r.t}분 · ${r.lv}</div><p class="cnt num">${pass.length}개 중 ${ui.rec+1}번째</p><h3 class="name">${r.n}</h3>
         <p>${a.soon.length ? `먼저 써야 할 재료를 ${a.soon.length}가지 써요.` : '급하게 써야 할 재료는 들어가지 않아요.'}</p>${uses(a) || '<div class="uses"></div>'}
         <div class="acts">${buy.length ? `<button class="btn hot" data-act="tocart" data-id="${r.id}">${ic('shopping-cart','s')}부족한 재료 담기</button>` : `<button class="btn hot" data-act="cook" data-id="${r.id}">${ic('check','s')}요리했어요</button>`}<button class="btn ghost" data-act="next">${ic('refresh-cw','s')}다른 메뉴</button></div></section>
       <section class="panel pad"><div class="ih"><h3>재료</h3><span class="step"><button data-act="serv" data-v="-1" aria-label="인분 줄이기" ${S.serv <= 1 ? 'disabled' : ''}>${ic('minus','s')}</button><b class="num" aria-live="polite">${S.serv}인분</b><button data-act="serv" data-v="1" aria-label="인분 늘리기" ${S.serv >= MAX_SERV ? 'disabled' : ''}>${ic('plus','s')}</button></span></div><ul class="need">${needs(r, S.serv).map(([n,q]) => { const l = a.lack.find(x => x.n === n), inc = l && incoming(n) >= l.need; return `<li>${food(n)}<span>${n} <span class="muted num">${q}${unit(n)}</span></span><span class="q ${l ? 'no' : 'ok'}" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.9rem;font-weight:700">${l ? (inc ? `${ic('truck','s')}주문함` : `${ic('shopping-cart','s')}${l.need}${unit(n)} 부족`) : `${ic('check','s')}있어요`}</span></li>`; }).join('')}</ul>${r.sauce.length ? `<p class="help">기본 양념: ${r.sauce.join(', ')}</p>` : ''}</section>
