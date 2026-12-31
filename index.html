@@ -171,6 +171,7 @@ details .in{padding:.25rem 1.25rem 1.25rem}
 .hero .note{margin-top:.25rem}
 .find{position:relative;margin-bottom:1.25rem;max-width:32rem}.find .i{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}.find input{padding-left:2.75rem}
 .row[hidden],.all section[hidden]{display:none}
+.seg.serv{gap:2px;padding:3px}.seg.serv button{font-size:.9375rem;padding:0}.panel .serv{margin:.6rem 0 .75rem;max-width:32rem}.for-n{margin-bottom:1.5rem;max-width:32rem}.for-n .seg{background:var(--card)}
 /* 영수증 */
 .drop{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:2rem 1rem;border:2px dashed var(--primary);border-radius:var(--r-m);background:var(--card);text-align:center;cursor:pointer}
 .drop.drag{background:var(--soft)}.drop>.i{width:40px;height:40px;stroke-width:1.6;color:var(--primary)}
@@ -316,7 +317,7 @@ const SAUCE_KIND = {꿀:'animal',카레가루:'meat'};
 const ALIAS = {베이컨:['돼지고기','돼지','고기','육류','햄'],계란:['달걀'],새우:['해산물','갑각류'],참치캔:['생선','해산물'],김치:['젓갈','배추','고춧가루'],두부:['콩','대두'],파스타면:['밀가루','스파게티','면'],식빵:['빵','밀가루'],버섯:['양송이','느타리'],치즈:['유제품'],우유:['유제품'],버터:['유제품'],간장:['콩','대두'],된장:['콩','대두'],참기름:['참깨','깨'],마요네즈:['계란','달걀','콩'],즉석밥:['쌀','밥'],부침가루:['밀가루'],호두:['견과'],닭고기:['닭','치킨','고기','육류'],파프리카:['피망'],옥수수캔:['옥수수','콘'],쌀국수면:['쌀','면','국수'],요거트:['요구르트','유제품'],카레가루:['카레','강황'],강황가루:['강황'],칠리파우더:['고추'],채소육수:['육수'],콩나물:['콩','대두','나물'],어묵:['오뎅','생선','해산물'],우동면:['밀가루','국수'],순두부:['콩','대두'],돼지고기:['돼지','고기','육류'],고춧가루:['고추'],고추장:['고추','콩','대두'],소고기:['쇠고기','한우','고기','육류'],고등어:['생선','해산물'],건미역:['미역','해조류'],떡볶이떡:['떡','쌀','밀가루'],애호박:['호박'],전분:['녹말'],케첩:['토마토'],들깨가루:['들깨','깨'],들기름:['들깨','깨']};
 
 const RECIPES = [
- {id:'pasta',n:'원팬 베이컨 버섯 크림파스타',t:15,lv:'쉬움',meal:['점심','저녁'],ing:[['파스타면',100],['베이컨',80],['버섯',100],['우유',200],['치즈',30],['마늘',10]],sauce:[],steps:['마늘, 베이컨, 버섯을 볶아요.','우유와 물(1인분에 한 컵), 면을 넣고 면이 익을 때까지 끓여요.','치즈를 녹이고 소금과 후추로 간해요.']},
+ {id:'pasta',n:'원팬 베이컨 버섯 크림파스타',t:15,lv:'쉬움',meal:['점심','저녁'],ing:[['파스타면',100],['베이컨',80],['버섯',100],['우유',200],['치즈',30],['마늘',10]],sauce:[],steps:['마늘, 베이컨, 버섯을 볶아요.','우유와 물(1인분에 200ml), 면을 넣고 면이 익을 때까지 끓여요.','치즈를 녹이고 소금과 후추로 간해요.']},
  {id:'frittata',n:'시금치 계란 프리타타',t:10,lv:'쉬움',meal:['아침','점심','저녁'],ing:[['시금치',100],['계란',3],['베이컨',50],['우유',30]],sauce:[],steps:['베이컨과 시금치를 볶아요.','계란과 우유를 풀어 붓고 뚜껑을 덮어요.','약한 불에서 속까지 익혀요.']},
  {id:'toast',n:'베이컨 토마토 토스트',t:10,lv:'쉬움',meal:['아침','점심'],ing:[['식빵',2],['베이컨',60],['토마토',1]],sauce:['마요네즈'],steps:['식빵과 베이컨을 구워요.','마요네즈를 바르고 토마토를 올려요.']},
  {id:'kimchirice',n:'김치볶음밥',t:15,lv:'쉬움',meal:['점심','저녁'],ing:[['즉석밥',1],['김치',150],['대파',30],['계란',1]],sauce:['간장'],steps:['대파와 김치를 볶아요.','밥과 간장을 넣고 볶아요.','계란프라이를 올려요.']},
@@ -345,7 +346,7 @@ const RECIPES = [
   src:{t:'Creamy Three-Cheese Spaghetti',by:'@glitterbat',url:'https://recipesage.com/app/discover/06151ab1-2e12-4108-a26e-1b363b9d48c9'},adj:'생크림 대신 우유를, 치즈는 한 가지만 써요.'},
  {id:'leeksoup',n:'감자 대파 수프',t:22,lv:'쉬움',meal:['아침','저녁'],ing:[['감자',1],['대파',60],['양파',30],['마늘',5],['버터',10],['치즈',10]],sauce:['채소육수'],steps:['버터에 대파, 양파, 마늘을 5분쯤 볶아요.','감자와 육수를 넣고 감자가 쉽게 부서질 때까지 끓여요.','한 김 식혀 곱게 갈고 치즈를 조금 올려요.'],
   src:{t:'Potato Leek Soup',by:'@drossicook',url:'https://recipesage.com/app/discover/79ff1fcf-8f52-4e98-87ae-68d089eb2f88'},adj:'리크(서양 대파) 대신 대파를 써요.'},
- {id:'yogurtcurry',n:'요거트 치킨 카레',t:30,lv:'보통',meal:['점심','저녁'],ing:[['닭고기',150],['즉석밥',1],['토마토',1],['양파',50],['요거트',30],['마늘',5]],sauce:['카레가루'],steps:['닭고기를 겉만 노릇하게 구워 덜어 둬요.','같은 팬에 양파와 마늘을 볶고 카레가루를 넣어요.','다진 토마토와 물(1인분에 1/4컵), 닭고기를 넣고 속까지 익도록 15분쯤 끓여요.','불을 줄여 요거트를 섞고 밥에 올려요.'],
+ {id:'yogurtcurry',n:'요거트 치킨 카레',t:30,lv:'보통',meal:['점심','저녁'],ing:[['닭고기',150],['즉석밥',1],['토마토',1],['양파',50],['요거트',30],['마늘',5]],sauce:['카레가루'],steps:['닭고기를 겉만 노릇하게 구워 덜어 둬요.','같은 팬에 양파와 마늘을 볶고 카레가루를 넣어요.','다진 토마토와 물(1인분에 50ml), 닭고기를 넣고 속까지 익도록 15분쯤 끓여요.','불을 줄여 요거트를 섞고 밥에 올려요.'],
   src:{t:'Butter Chicken-Style Curry',by:'@imogenax',url:'https://recipesage.com/app/discover/ddfc15bf-24b8-404d-baaf-ec3e142cc69b'},adj:'여러 향신료 대신 카레가루를 쓰고 밥을 더했어요.'},
  {id:'fajita',n:'치킨 파히타 치즈파스타',t:40,lv:'보통',meal:['점심','저녁'],ing:[['파스타면',90],['닭고기',110],['파프리카',70],['양파',60],['토마토',1],['우유',50],['치즈',30]],sauce:['칠리파우더'],steps:['면을 삶아 건져 둬요.','닭고기를 노릇하게 볶다가 양파와 파프리카를 넣어 부드럽게 익혀요.','칠리파우더, 다진 토마토, 우유를 넣고 닭고기가 속까지 익도록 졸여요.','면을 버무린 뒤 불을 끄고 치즈를 녹여요.'],
   src:{t:'Cheesy Chicken Fajita Pasta',by:'@glitterbat',url:'https://recipesage.com/app/discover/e99b3598-2cd6-4b83-915b-23cb25345e48'},adj:'토마토캔과 크림 대신 생토마토와 우유를 써요.'},
@@ -677,7 +678,7 @@ function dish(id) {
 const ICON = {시금치:'leafy-green',버섯:'mushroom',양파:'onion',대파:'scallion',마늘:'garlic',감자:'potato',토마토:'tomato',바나나:'banana',계란:'egg',우유:'milk',치즈:'cheese',버터:'butter',베이컨:'bacon',새우:'shrimp',참치캔:'fish',김치:'jar',두부:'tofu',즉석밥:'bowl',파스타면:'bowl-chopsticks',식빵:'bread',호두:'nut',땅콩버터:'spread',부침가루:'wheat',닭고기:'drumstick',양배추:'cabbage',파프리카:'paprika',옥수수캔:'can',쌀국수면:'bowl-chopsticks',요거트:'yogurt',콩나물:'sprout',어묵:'fish',우동면:'bowl-chopsticks',순두부:'tofu',돼지고기:'ham',소고기:'beef',고등어:'fish',가지:'eggplant',애호박:'zucchini',브로콜리:'broccoli',당근:'carrot',무:'radish',건미역:'seaweed',떡볶이떡:'ricecake'};
 const ic = (n, c='') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const food = (n, c='') => ic(ICON[n] || 'utensils', c);
-const WD = '일월화수목금토', MAX_SERV = 4;
+const WD = '일월화수목금토', MAX_SERV = 5;
 const useText = u => { const m = {}; u.forEach(x => { m[x.name] = round((m[x.name] || 0) + x.qty); }); return Object.keys(m).map(k => `${k} ${m[k]}${unit(k)}`).join(', '); };
 const dateOf = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const md = s => { const d = dateOf(s); return `${d.getMonth()+1}/${d.getDate()} ${WD[d.getDay()]}`; };
@@ -705,7 +706,7 @@ function viewHome() {
   return `<div class="cols"><div class="stack">
     <section class="hero ${best ? 'pic' : ''}">${best ? dish(best.r.id) : ''}<div class="kick">${ic('chef-hat','s')}오늘의 추천</div>
       <h2 class="name" tabindex="-1">${best ? best.r.n : '조건에 맞는 메뉴가 없어요'}</h2>
-      ${best ? `<p class="sum1">${best.r.t}분이면 돼요. ${best.lack.length ? `${best.lack.map(lackLine).join(', ')}만 있으면 만들 수 있어요.` : best.soon.length ? `급한 재료 ${best.soon.length}가지를 써요.` : '재료가 모두 냉장고에 있어요.'}</p>` : '<p style="margin-bottom:1.25rem">조리 시간이나 식사 종류를 넓혀 보세요.</p>'}
+      ${best ? `<p class="sum1">${S.serv > 1 ? `${S.serv}인분 기준이에요.` : `${best.r.t}분이면 돼요.`} ${best.lack.length ? `${best.lack.map(lackLine).join(', ')}만 있으면 만들 수 있어요.` : best.soon.length ? `급한 재료 ${best.soon.length}가지를 써요.` : '재료가 모두 냉장고에 있어요.'}</p>` : '<p style="margin-bottom:1.25rem">조리 시간이나 식사 종류를 넓혀 보세요.</p>'}
       <a class="btn hot wide" href="#recipe">${best ? '레시피 보기' : '조건 바꾸기'}</a></section>
     ${c ? `<a class="panel row" href="#shopping"><span class="tile warn">${ic('shopping-cart')}</span><span class="mid"><b>승인을 기다리는 장바구니</b><br><span class="tag">${c.items.map(i => i.ing).join(', ')} · ${won2(cartTotal())}</span></span>${ic('chevron-right','s chev')}</a>` : ''}
     <a class="panel row" href="#fridge/receipt"><span class="tile ${ui.receipt.rows ? 'warn' : ''}">${ic('receipt-text')}</span><span class="mid">${ui.receipt.rows ? '<b>확인하던 영수증 이어 하기</b><br><span class="tag">고친 내용이 그대로 남아 있어요</span>' : '<b>영수증으로 재료 넣기</b><br><span class="tag">장 본 뒤 사진 한 장이면 돼요</span>'}</span>${ic('chevron-right','s chev')}</a>
@@ -757,21 +758,26 @@ function credit(r) {
   const site = {'recipesage.com':'RecipeSage','www.semie.cooking':'','m.10000recipe.com':'만개의레시피'}[new URL(x.url).hostname];
   return `<p class="srcline">${r.src ? r.adj : '일반적인 1인분 양으로 직접 정리한 레시피예요.'}<br>${r.src ? '참고한 원본' : '다른 방법도 보기'}: <a href="${x.url}" target="_blank" rel="noopener">${esc(x.t)}${ic('external-link','s')}</a> ${x.by}${site ? ` · ${site}` : ''}</p>`;
 }
+const servPick = () => `<div class="seg serv" role="group" aria-label="몇 인분 만들까요?">${[...Array(MAX_SERV)].map((_,i) => `<button data-act="serv" data-v="${i+1}" aria-pressed="${S.serv === i+1}">${i+1}인분</button>`).join('')}</div>`;
+// 조리법 속 물의 양(1인분에 300ml)을 고른 인분에 맞춰 보여 준다
+const WATER = /1인분에 (\d+)ml/g;
+const stepText = (s, n) => s.replace(WATER, (_, ml) => ml*n >= 1000 ? `${ml*n/1000}L` : `${ml*n}ml`);
+const bigNote = (r, n) => n < 3 ? '' : `<p class="help">조리 시간은 1인분 기준이라 ${n}인분은 더 걸려요. 속까지 익었는지 확인해 주세요.${r.steps.some(s => s.includes('1인분에')) ? ' 물은 조금 적게 넣고 간을 보면서 늘리는 게 좋아요.' : ''}${r.steps.some(s => /전자레인지|700W/.test(s)) ? ' 전자레인지에는 나눠서 돌려요.' : ''}</p>`;
 // total이 있으면 추천 화면(다음 메뉴 버튼), 없으면 레시피 한 개만 보는 화면
 function recipeCard(a, total=0) {
   const r = a.r, buy = toBuy(a), stop = hardReason(r);
   return `<article class="stack card"><section class="hero pic">${dish(r.id)}<div class="kick num">${ic('clock','s')}${r.t}분 · ${r.lv}</div><p class="cnt num">${total ? `${total}개 중 ${ui.rec+1}번째` : r.meal.join(', ')}</p><h3 class="name">${r.n}</h3>
         <p>${a.soon.length ? `먼저 써야 할 재료를 ${a.soon.length}가지 써요.` : '급하게 써야 할 재료는 들어가지 않아요.'}</p>${uses(a) || '<div class="uses"></div>'}
         ${stop ? `<p class="note bad">${ic('ban')}<span>내 조건과 맞지 않아요. ${stop}</span></p>` : `<div class="acts">${buy.length ? `<button class="btn hot" data-act="tocart" data-id="${r.id}">${ic('shopping-cart','s')}부족한 재료 담기</button>` : `<button class="btn hot" data-act="cook" data-id="${r.id}">${ic('check','s')}요리했어요</button>`}${total ? `<button class="btn ghost" data-act="next">${ic('refresh-cw','s')}다른 메뉴</button>` : ''}</div>`}</section>
-      <section class="panel pad"><div class="ih"><h3>재료</h3><span class="step"><button data-act="serv" data-v="-1" aria-label="인분 줄이기" ${S.serv <= 1 ? 'disabled' : ''}>${ic('minus','s')}</button><b class="num" aria-live="polite">${S.serv}인분</b><button data-act="serv" data-v="1" aria-label="인분 늘리기" ${S.serv >= MAX_SERV ? 'disabled' : ''}>${ic('plus','s')}</button></span></div><ul class="need">${needs(r, S.serv).map(([n,q]) => { const l = a.lack.find(x => x.n === n), inc = l && incoming(n) >= l.need; return `<li>${food(n)}<span>${n} <span class="muted num">${q}${unit(n)}</span></span><span class="q ${l ? 'no' : 'ok'}" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.9rem;font-weight:700">${l ? (inc ? `${ic('truck','s')}주문함` : `${ic('shopping-cart','s')}${l.need}${unit(n)} 부족`) : `${ic('check','s')}있어요`}</span></li>`; }).join('')}</ul>${r.sauce.length ? `<p class="help">기본 양념: ${r.sauce.join(', ')}</p>` : ''}</section>
-      <section class="panel pad"><h3>만드는 법</h3><ol class="steps" style="margin-top:.5rem">${r.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>${buy.length && !stop ? `<button class="btn sec wide" style="margin-top:.9rem" data-act="cook" data-id="${r.id}">있는 재료로 요리했어요</button>` : ''}</section>${credit(r)}</article>`;
+      <section class="panel pad"><h3>재료</h3>${servPick()}<ul class="need">${needs(r, S.serv).map(([n,q]) => { const l = a.lack.find(x => x.n === n), inc = l && incoming(n) >= l.need; return `<li>${food(n)}<span>${n} <span class="muted num">${q}${unit(n)}</span></span><span class="q ${l ? 'no' : 'ok'}" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.9rem;font-weight:700">${l ? (inc ? `${ic('truck','s')}주문함` : `${ic('shopping-cart','s')}${l.need}${unit(n)} 부족`) : `${ic('check','s')}있어요`}</span></li>`; }).join('')}</ul>${r.sauce.length ? `<p class="help">기본 양념: ${r.sauce.join(', ')}</p>` : ''}</section>
+      <section class="panel pad"><h3>만드는 법</h3><ol class="steps" style="margin-top:.5rem">${r.steps.map(s => `<li><span>${stepText(s, S.serv)}</span></li>`).join('')}</ol>${bigNote(r, S.serv)}${buy.length && !stop ? `<button class="btn sec wide" style="margin-top:.9rem" data-act="cook" data-id="${r.id}">있는 재료로 요리했어요</button>` : ''}</section>${credit(r)}</article>`;
 }
 function viewAll() {
   const row = (a, why) => { const r = a.r; return `<a class="row" href="#recipe/${r.id}" data-k="${[r.n, ...r.ing.map(x => x[0]), ...r.sauce].join(' ')}">${dish(r.id)}<span class="mid"><b>${r.n}</b><br><span class="tag num">${r.t}분 · ${why || (a.lack.length ? `${a.lack.map(l => l.n).join(', ')} 필요` : '재료가 다 있어요')}</span></span>${ic('chevron-right','s chev')}</a>`; };
   const list = RECIPES.map(r => analyze(r)), ok = list.filter(a => !hardReason(a.r));
   const by = (x,y) => x.lack.length - y.lack.length || x.r.t - y.r.t;
   const sec = (t, g, f) => g.length ? `<section><div class="gh"><h3>${t}</h3><span class="muted num">${g.length}</span></div><div class="panel">${g.map(f).join('')}</div></section>` : '';
-  return `<div class="find">${ic('search')}<input type="search" id="find" value="${esc(ui.q || '')}" placeholder="메뉴나 재료 찾기" aria-label="메뉴나 재료 찾기" autocomplete="off" enterkeyhint="search"></div><p id="nofind" class="muted" role="status" hidden></p><div class="two all">${sec('지금 만들 수 있어요', ok.filter(a => !a.lack.length).sort(by), a => row(a))}${sec('재료가 더 필요해요', ok.filter(a => a.lack.length).sort(by), a => row(a))}${sec('내 조건과 맞지 않아요', list.filter(a => hardReason(a.r)), a => row(a, hardReason(a.r)))}</div>`;
+  return `<div class="find">${ic('search')}<input type="search" id="find" value="${esc(ui.q || '')}" placeholder="메뉴나 재료 찾기" aria-label="메뉴나 재료 찾기" autocomplete="off" enterkeyhint="search"></div><div class="for-n"><span class="lbl">몇 인분 만들까요?</span>${servPick()}</div><p id="nofind" class="muted" role="status" hidden></p><div class="two all">${sec('지금 만들 수 있어요', ok.filter(a => !a.lack.length).sort(by), a => row(a))}${sec('재료가 더 필요해요', ok.filter(a => a.lack.length).sort(by), a => row(a))}${sec('내 조건과 맞지 않아요', list.filter(a => hardReason(a.r)), a => row(a, hardReason(a.r)))}</div>`;
 }
 // 목록을 다시 그리지 않고 줄만 숨겨서 입력 중인 칸이 그대로 유지된다
 function filterAll() {
@@ -832,7 +838,7 @@ function viewSettings() {
     <p class="foot">${canSave ? '데이터는 이 브라우저에만 저장돼요.' : '이 미리보기에서는 저장이 안 돼요. 웹사이트 주소로 열면 저장돼요.'}</p>`;
   else body = `<div class="stack"><div class="panel pad"><h3>이렇게 써요</h3><ol class="steps" style="margin-top:.5rem">${['영수증 사진을 올리고 인식 결과를 확인해요.','남은 기한과 오늘 상태에 맞춰 메뉴를 추천받아요.','부족한 재료가 담기면 확인하고 승인해요.','요리한 뒤 ‘요리했어요’를 누르면 쓴 재료가 빠져요.'].map(x => `<li><span>${x}</span></li>`).join('')}</ol></div>
     <div>${[['기한은 어떻게 정해지나요?','영수증에는 날짜가 없어서 식재료별 보관일로 추정하고 ‘예상 기한’이라고 표시해요. 포장지 날짜로 고치면 표시가 사라져요.'],['같은 재료를 또 사면 합쳐지나요?','기한이 다르면 따로 관리해요. 요리할 때는 먼저 끝나는 것부터 빠져요.'],['알레르기는 어디까지 반영되나요?','추천 메뉴와 장바구니 상품에서 모두 빠져요. 다만 제품마다 성분이 다르니 포장지 표시도 꼭 확인하세요.'],['요리했어요를 잘못 눌렀어요','식단의 ‘최근 요리’에서 언제든 되돌릴 수 있어요. 쓴 재료가 원래 기한 그대로 돌아가요.'],['장바구니 상품을 바꿀 수 있나요?','장보기 화면에서 상품과 수량을 바꾸거나 뺄 수 있어요.']].map(q => `<details class="panel" style="margin-bottom:.6rem"><summary>${q[0]}${ic('chevron-down','s chev')}</summary><p class="in">${q[1]}</p></details>`).join('')}</div></div>
-    <p class="foot">버전 1.6.0 · 2026-12-31 업데이트<br>아이콘 Lucide(ISC), Tabler(MIT) · 글꼴 Do Hyeon, Noto Sans KR(OFL)<br>레시피 일부는 RecipeSage, 새미네부엌(샘표), 식품의약품안전처 조리식품의 레시피 DB(공공데이터)를 참고했어요. 원본 링크는 각 레시피 아래에 있어요.</p>`;
+    <p class="foot">버전 1.7.0 · 2026-12-31 업데이트<br>아이콘 Lucide(ISC), Tabler(MIT) · 글꼴 Do Hyeon, Noto Sans KR(OFL)<br>레시피 일부는 RecipeSage, 새미네부엌(샘표), 식품의약품안전처 조리식품의 레시피 DB(공공데이터)를 참고했어요. 원본 링크는 각 레시피 아래에 있어요.</p>`;
   return `<div class="narrow">${head('설정',`${esc(s.name)}님에게 맞는 조건을 정해요`)}<div class="seg tabs" style="margin-bottom:1.25rem">${[['me','내 조건'],['sys','시스템'],['info','도움말']].map(([v,n]) => `<a href="#settings/${v}" ${t === v ? 'aria-current="true"' : ''}>${n}</a>`).join('')}</div>${body}</div>`;
 }
 
@@ -931,7 +937,7 @@ const CLICK = {
   change:() => { ui.rec++; },
   cook:e => { const n = S.serv; cook(RECIPES.find(x => x.id === e.id)); commit(); window.scrollTo(0,0); toast(`${n}인분 재료를 냉장고에서 뺐어요.`, true); },
   uncook:e => { const h = uncook(e.id); if (!h) return; commit(); toast(`${useText(h.used).split(', ').length}가지 재료를 냉장고에 돌려놨어요.`, true); },
-  serv:e => { const id = (recommend().pass[ui.rec] || {r:{}}).r.id; S.serv = Math.min(MAX_SERV, Math.max(1, S.serv + +e.v)); ui.rec = Math.max(0, recommend().pass.findIndex(a => a.r.id === id)); commit(); },
+  serv:e => { const id = (recommend().pass[ui.rec] || {r:{}}).r.id; S.serv = Math.min(MAX_SERV, Math.max(1, +e.v)); ui.rec = Math.max(0, recommend().pass.findIndex(a => a.r.id === id)); commit(); },
   tocart:e => { makeCart(byId(e.id)); save(); S.cart ? go('shopping') : toast('지금 살 수 있는 상품이 없어요.'); },
   qty:e => { S.cart.items[e.i].qty = Math.max(1, S.cart.items[e.i].qty + +e.v); commit(); },
   del:e => { snapshot(); const n = S.cart.items[e.i].ing; S.cart.items.splice(e.i,1); if (!S.cart.items.length) S.cart = null; commit(); toast(`${n} 뺐어요.`, true); },
