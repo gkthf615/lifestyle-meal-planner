@@ -1,0 +1,64 @@
+{
+  "id": "/lifestyle-meal-planner/",
+  "name": "식단 플래너",
+  "short_name": "식단 플래너",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF8EB",
+  "theme_color": "#EEF8EB",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "냉장고에 있는 재료로 오늘 메뉴를 골라 주고 모자란 재료를 장바구니에 담아 줘요.",
+  "categories": [
+    "food",
+    "lifestyle"
+  ],
+  "screenshots": [
+    {
+      "src": "icons/shot-home.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "오늘의 추천 메뉴"
+    },
+    {
+      "src": "icons/shot-fridge.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "남은 기한 순서로 보는 냉장고"
+    },
+    {
+      "src": "icons/shot-recipe.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "인분에 맞춘 레시피"
+    },
+    {
+      "src": "icons/shot-wide.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "PC 화면"
+    }
+  ]
+}

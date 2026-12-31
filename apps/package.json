@@ -1,0 +1,15 @@
+{
+  "name": "meal-planner-apps",
+  "private": true,
+  "version": "1.10.0",
+  "type": "module",
+  "scripts": {
+    "prepare-www": "node prepare.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-kr": "6.0.1",
+    "@fontsource/do-hyeon": "6.0.1",
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

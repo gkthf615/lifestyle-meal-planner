@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 버전은 ../../prepare.mjs가 웹 화면의 버전을 읽어 적어 준다
+def ver = new Properties()
+file('../version.properties').withInputStream { ver.load(it) }
+
+android {
+    namespace 'io.github.gkthf615.mealplanner'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.gkthf615.mealplanner'
+        minSdk 26
+        targetSdk 35
+        versionCode ver.getProperty('code').toInteger()
+        versionName ver.getProperty('name')
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        // 서명 키는 저장소에 두지 않는다. release는 서명 전 파일로 나온다
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    androidResources {
+        noCompress 'woff2'
+    }
+}

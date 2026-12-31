@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">식단 플래너</string>
+    <string name="saved">파일로 저장했어요</string>
+    <string name="save_failed">저장하지 못했어요</string>
+    <string name="no_app">열 수 있는 앱이 없어요</string>
+</resources>
