@@ -2548,7 +2548,7 @@ function viewSettings() {
 
 /* ───────── 영수증 읽기 ─────────
    ocr/ 폴더의 도구(ocr/LICENSES.txt)를 처음 쓸 때 받아서 이 기기 안에서만 읽는다. 설치용 앱에는 아직 들어 있지 않다. */
-const OCR = '1', OCR_FILES = [['ort.bin',3799557],['find.bin',826985],['read.bin',4284989],['dict.txt',47452]], ocr = f => new URL(`ocr/${f}?v=${OCR}`, location.href.split('#')[0]).href;
+const OCR = '2', OCR_FILES = [['ort.bin',3799557],['find.bin',826985],['read.bin',4284989],['dict.txt',47452]], ocr = f => new URL(`ocr/${f}?v=${OCR}`, location.href.split('#')[0]).href;
 const canRead = !window.APP && /^https?:$/.test(location.protocol) && ['Worker','WebAssembly','OffscreenCanvas','DecompressionStream','createImageBitmap'].every(k => k in window);
 let reader = null, readerHere = false, codeP = null, readerRest = 0;
 if (canRead && 'caches' in window) caches.match(ocr('read.bin')).then(x => { if (x) { readerHere = true; if (ui.sub === 'receipt' && !ui.receipt.busy) render(); } }).catch(() => {});
@@ -2575,7 +2575,7 @@ async function readReceipt() {
     else rc.msg = got.lines.length ? '글자는 읽었는데 식재료를 못 찾았어요. 상품 이름이 나온 부분을 더 가까이 찍어 주세요.' : '사진에서 글자를 못 찾았어요. 밝은 곳에서 영수증이 화면에 꽉 차게 다시 찍어 주세요.';
   } catch (e) {
     if (!live()) return; closeReader();
-    rc.msg = navigator.onLine === false && !readerHere ? '인터넷에 연결되어 있지 않아 글자 읽는 도구를 받지 못했어요.' : '영수증을 읽지 못했어요. 잠시 뒤에 다시 하거나 다른 사진으로 해 보세요.';
+    rc.msg = navigator.onLine === false && !readerHere ? '인터넷에 연결되어 있지 않아 글자 읽는 도구를 받지 못했어요.' : '영수증을 읽지 못했어요. 잠시 뒤에 다시 하거나 다른 사진으로 해 보세요.' + (e && e.message ? `<br><small>원인: ${esc(String(e.message).slice(0,160))}</small>` : '');
   } finally {
     if (live()) { rc.busy = null; render(); window.scrollTo(0,0); }
     clearTimeout(readerRest); readerRest = setTimeout(() => { if (!ui.receipt.busy) closeReader(); }, 60000); // 메모리를 오래 잡고 있지 않는다

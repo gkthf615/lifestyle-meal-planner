@@ -9,6 +9,7 @@
 
 2. ONNX Runtime Web 1.31.1 (MIT License, Copyright (c) Microsoft Corporation, https://github.com/microsoft/onnxruntime)
    ort.wasm.bundle.min.mjs, ort.bin(ort-wasm-simd-threaded.wasm을 gzip으로 묶은 파일)
+   바꾼 점: 메모리가 작은 기기에서도 열리게 최대 메모리 예약을 4GB에서 512MB로 줄였습니다.
 
 sample.jpg는 시험용으로 만든 가짜 영수증입니다.
 

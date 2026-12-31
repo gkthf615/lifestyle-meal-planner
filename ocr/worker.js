@@ -1,6 +1,6 @@
 // 영수증 글자 읽기. 사진은 이 기기 밖으로 나가지 않는다.
 // 글자 위치 찾기(det)와 글자 읽기(rec) 모델은 PaddleOCR(Apache-2.0), 실행은 ONNX Runtime Web(MIT)
-import * as ort from './ort.wasm.bundle.min.mjs';
+import * as ort from './ort.wasm.bundle.min.mjs?v=2';
 
 let det, rec, chars;
 const say = (type, more) => postMessage({type, ...more});
@@ -20,7 +20,7 @@ async function load(cfg) {
     if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
     return b.arrayBuffer();
   }));
-  ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = bufs[0]; ort.env.logLevel = 'error';
+  say('load', {part:1}); ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = bufs[0]; ort.env.logLevel = 'error';
   const opt = {executionProviders:['wasm'], graphOptimizationLevel:'all'};
   det = await ort.InferenceSession.create(bufs[1], opt); rec = await ort.InferenceSession.create(bufs[2], opt);
   // 사전 파일의 첫 줄이 '글자 없음' 자리다
