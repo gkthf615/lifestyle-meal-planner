@@ -5,31 +5,37 @@ import * as ort from './ort.wasm.bundle.min.mjs?v=2';
 let det, rec, chars;
 const say = (type, more) => postMessage({type, ...more});
 
-// 큰 파일은 중간에 끊길 수 있어서 두 번까지 다시 받는다
-async function get(url, on, left = 2) {
-  try { return await once(url, on); } catch (e) { if (!left) throw new Error(`${url.split('/').pop().split('?')[0]} 받기 실패 (${e.message})`); await new Promise(ok => setTimeout(ok, (3-left)*700)); return get(url, on, left-1); }
+// 스트림을 끝까지 읽어 한 덩어리로 잇는다. Blob은 메모리가 작은 기기에서 실패할 수 있어 쓰지 않는다
+async function join(stream, on) {
+  const parts = []; let n = 0;
+  for (const r = stream.getReader();;) { const {done, value} = await r.read(); if (done) break; parts.push(value); n += value.length; on && on(n); }
+  const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out;
 }
-async function once(url, on) {
+async function once({url, size}, on) {
   const res = await fetch(url); if (!res.ok) throw new Error(res.status);
-  const total = +res.headers.get('content-length') || 0, parts = []; let n = 0;
-  for (const r = res.body.getReader();;) { const {done, value} = await r.read(); if (done) break; parts.push(value); n += value.length; on && on(n, total); }
-  return new Blob(parts);
+  const b = await join(res.body, on); if (b.length < size) throw new Error(`${size} 중 ${b.length}만 받음`); return b;
+}
+// 중간에 끊기거나 덜 받으면 두 번까지 다시 받는다
+async function get(f, on, left = 2) {
+  try { return await once(f, on); } catch (e) { if (!left) throw new Error(`${f.url.split('/').pop().split('?')[0]} 받기 실패 (${e.message})`); await new Promise(ok => setTimeout(ok, (3-left)*700)); return get(f, on, left-1); }
+}
+// 압축된 파일이면 푼다(서버가 미리 풀어 보내기도 한다)
+async function unzip(...parts) {
+  if (parts[0][0] !== 0x1f || parts[0][1] !== 0x8b) return parts.length === 1 ? parts[0] : join(new ReadableStream({start(c) { parts.forEach(p => c.enqueue(p)); c.close(); }}));
+  const z = new DecompressionStream('gzip'), w = z.writable.getWriter();
+  const put = (async () => { for (const p of parts) await w.write(p); await w.close(); })(); put.catch(() => {});
+  try { return await join(z.readable); } catch (e) { throw new Error('압축 풀기 실패 (' + e.message + ')'); }
 }
 
 async function load(cfg) {
   const sizes = cfg.files.map(f => f.size), all = sizes.reduce((a,b) => a+b, 0), got = sizes.map(() => 0);
-  const parts = await Promise.all(cfg.files.map((f,i) => get(f.url, n => { got[i] = Math.min(n, sizes[i]); say('load', {part:got.reduce((a,b) => a+b, 0)/all}); })));
-  // 4MB가 넘는 read는 둘로 나눠 받아 잇는다
-  const bufs = await Promise.all([parts[0], parts[1], new Blob([parts[2], parts[3]]), parts[4]].map(async b => {
-    const h = new Uint8Array(await b.slice(0,2).arrayBuffer()); // 압축된 파일이면 푼다(서버가 미리 풀어 보내기도 한다)
-    if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-    return b.arrayBuffer();
-  }));
+  const p = await Promise.all(cfg.files.map((f,i) => get(f, n => { got[i] = Math.min(n, sizes[i]); say('load', {part:got.reduce((a,b) => a+b, 0)/all}); })));
+  const bufs = [await unzip(p[0]), await unzip(p[1]), await unzip(p[2], p[3])]; // 4MB가 넘는 read는 둘로 나눠 받아 잇는다
   say('load', {part:1}); ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = bufs[0]; ort.env.logLevel = 'error';
   const opt = {executionProviders:['wasm'], graphOptimizationLevel:'all'};
   det = await ort.InferenceSession.create(bufs[1], opt); rec = await ort.InferenceSession.create(bufs[2], opt);
   // 사전 파일의 첫 줄이 '글자 없음' 자리다
-  chars = new TextDecoder().decode(bufs[3]).replace(/\r/g,'').split('\n');
+  chars = new TextDecoder().decode(p[4]).replace(/\r/g,'').split('\n');
 }
 
 const canvas = (w,h) => { const c = new OffscreenCanvas(w,h), x = c.getContext('2d', {willReadFrequently:true}); x.imageSmoothingQuality = 'high'; return [c,x]; };
@@ -134,5 +140,5 @@ async function run(blob) {
 }
 onmessage = async ({data}) => {
   try { if (data.type === 'load') { await load(data.cfg); say('ready'); } else if (data.type === 'run') say('done', {result:await run(data.blob)}); }
-  catch (e) { say('error', {message:String(e && e.message || e)}); }
+  catch (e) { say('error', {message:(det ? '' : '준비: ') + String(e && e.message || e)}); }
 };

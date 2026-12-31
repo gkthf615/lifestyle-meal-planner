@@ -2572,7 +2572,7 @@ function viewSettings() {
 
 /* ───────── 영수증 읽기 ─────────
    ocr/ 폴더의 도구(ocr/LICENSES.txt)를 처음 쓸 때 받아서 이 기기 안에서만 읽는다. 설치용 앱에는 아직 들어 있지 않다. */
-const OCR = '4', OCR_FILES = [['ort.bin',3799557],['find.bin',826985],['read1.bin',2142494],['read2.bin',2142495],['dict.txt',47452]], ocr = (f, v = OCR) => new URL(`ocr/${f}?v=${v}`, location.href.split('#')[0]).href;
+const OCR = '5', OCR_FILES = [['ort.bin',3799557],['find.bin',826985],['read1.bin',2142494],['read2.bin',2142495],['dict.txt',47452]], ocr = (f, v = OCR) => new URL(`ocr/${f}?v=${v}`, location.href.split('#')[0]).href;
 const canRead = !window.APP && /^https?:$/.test(location.protocol) && ['Worker','WebAssembly','OffscreenCanvas','DecompressionStream','createImageBitmap'].every(k => k in window);
 let reader = null, readerHere = false, codeP = null, readerRest = 0;
 if (canRead && 'caches' in window) caches.match(ocr('read2.bin')).then(x => { if (x) { readerHere = true; if (ui.sub === 'receipt' && !ui.receipt.busy) render(); } }).catch(() => {});
