@@ -2560,7 +2560,7 @@ function noticePanel() {
   const on = n.on && n.allowed;
   return `<div class="panel pad" id="notice"><span class="lbl">메뉴 알림</span><div class="seg" role="group" aria-label="메뉴 알림">${[['','꺼짐'],['1','켜짐']].map(([v,t]) => `<button data-act="notice" data-v="${v}" aria-pressed="${on === !!v}">${t}</button>`).join('')}</div>
     ${on ? `<div class="f" style="margin-top:1rem"><label for="nt">알림 시간</label><input type="time" id="nt" value="${n.time}" data-act="noticetime" required></div>` : ''}
-    <p class="help">${n.on && !n.allowed ? '휴대폰 설정에서 식단 플래너 알림이 꺼져 있어요. 알림을 허용하면 바로 켜져요.' : on ? '매일 이 시간에 먼저 써야 할 재료와 추천 메뉴를 알려 드려요. 문구는 이 휴대폰 안에서만 만들어요.' : '매일 정한 시간에 먼저 써야 할 재료와 추천 메뉴를 알려 드려요.'}${on && !n.exact ? ' 휴대폰이 배터리를 아끼느라 조금 늦게 올 수 있어요.' : ''}</p>
+    <p class="help">${n.on && !n.allowed ? '휴대폰 설정에서 식단 플래너 알림이 꺼져 있어요. 알림을 허용하면 바로 켜져요.' : on ? '매일 이 시간에 먼저 써야 할 재료와 추천 메뉴를 알려 드려요. 문구는 이 휴대폰 안에서만 만들어요.' : '매일 정한 시간에 먼저 써야 할 재료와 추천 메뉴를 알려 드려요.'}${on && !n.exact ? ' 휴대폰이 배터리를 아끼느라 최대 1시간쯤 늦게 올 수 있어요.' : ''}</p>
     ${n.on && !n.allowed ? '<div class="acts" style="margin-top:1rem"><button class="btn pri" data-act="noticeopen" data-v="app">알림 허용하러 가기</button></div>' : on ? `<div class="acts" style="margin-top:1rem"><button class="btn sec" data-act="noticetest">지금 받아 보기</button>${n.exact ? '' : '<button class="btn sec" data-act="noticeopen" data-v="exact">정각에 받기</button>'}</div>` : ''}</div>`;
 }
 // 안드로이드 앱이 부르는 두 가지: 알림 설정이 바뀌었을 때, 알림을 눌러 들어왔을 때
