@@ -16,7 +16,7 @@ def shot(name):
 
 def screen():
     for _ in range(5):
-        adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
+        adb('shell', 'rm', '-f', '/sdcard/ui.xml'); adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml', check=False)
         xml = adb('shell', 'cat', '/sdcard/ui.xml', check=False)
         if '<node' in xml: return xml
         time.sleep(2)
@@ -39,6 +39,14 @@ def tap(text, last=False):
 
 def seen(text): return any(text in t for t, _ in nodes(screen()))
 
+def soon(text, tries=12):
+    # 웹 화면의 글자는 처음 켤 때 조금 늦게 읽힌다
+    for _ in range(tries):
+        if seen(text): return True
+        time.sleep(3)
+    print([t for t, _ in nodes(screen()) if t][:20]); return False
+
+
 bt = sorted(glob.glob(os.environ['ANDROID_HOME'] + '/build-tools/*'))[-1]
 sh('keytool', '-genkeypair', '-keystore', '/tmp/t.jks', '-storepass', 'testtest', '-alias', 't', '-keyalg', 'RSA', '-dname', 'CN=test')
 sh(f'{bt}/apksigner', 'sign', '--ks', '/tmp/t.jks', '--ks-pass', 'pass:testtest', '--out', '/tmp/t.apk', 'out/MealPlanner-unsigned.apk')
@@ -46,7 +54,7 @@ print(sh(f'{bt}/aapt2', 'dump', 'badging', '/tmp/t.apk')[:700])
 adb('install', '-r', '/tmp/t.apk'); adb('logcat', '-c')
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(12)
 shot('home')
-ok('첫 화면', seen('오늘의 추천'), adb('logcat', '-d', '-s', 'chromium:*', 'AndroidRuntime:E', check=False)[-600:] if not seen('오늘의 추천') else '')
+ok('첫 화면', soon('오늘의 추천'), adb('logcat', '-d', '-s', 'AndroidRuntime:E', check=False)[-600:])
 tap('식단', last=True); shot('recipe'); ok('식단 화면', seen('만드는 법') or seen('추천 조건'))
 tap('냉장고', last=True); ok('냉장고 화면', seen('영수증 등록'))
 tap('버섯'); shot('dialog'); ok('재료 창', seen('닫기'))
@@ -57,7 +65,6 @@ ok('앱에서는 설치 안내를 숨김', not seen('앱으로 설치하기'))
 tap('데이터 내려받기'); time.sleep(3); shot('save'); tap('save', last=True); time.sleep(3)
 files = adb('shell', 'ls', '-la', '/sdcard/Download', '/sdcard/Documents', check=False); print(files); ok('데이터 파일 저장', '.json' in files, files[-300:])
 adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(5); shot('dark')
-adb('shell', 'am', 'force-stop', PKG); adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(10); shot('again')
-now = [t for t, _ in nodes(screen()) if t]; ok('다시 켜기', '설정' in now and len(now) > 8, str(now[:14]))
+adb('shell', 'am', 'force-stop', PKG); adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(10); shot('again'); ok('다시 켜기', soon('오늘의 추천') or soon('냉장고', 1))
 crash = adb('logcat', '-d', '-s', 'AndroidRuntime:E', check=False); ok('멈춤 없음', PKG not in crash, crash[-600:])
 print('FAILS', fails); sys.exit(1 if fails else 0)

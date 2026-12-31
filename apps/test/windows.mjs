@@ -9,11 +9,14 @@ execFileSync('out/MealPlanner-Setup.exe', ['/S'], {stdio: 'inherit'});
 const exe = join(process.env.LOCALAPPDATA, '식단 플래너', 'MealPlanner.exe');
 if (!existsSync(exe)) throw new Error('설치된 앱이 없어요: ' + exe);
 
+// 화면 안을 들여다볼 수 있게 이 시험용 컴퓨터에서만 WebView2 정책으로 원격 확인 포트를 연다
+execFileSync('reg', ['add', 'HKCU\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', 'MealPlanner.exe', '/t', 'REG_SZ', '/d', '--remote-debugging-port=9222', '/f'], {stdio: 'inherit'});
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const run = (c, a) => { try { return execFileSync(c, a, {encoding: 'utf8'}); } catch (e) { return String(e.message).slice(0, 300); } };
 async function start() {
   let why = '';
-  const app = spawn(exe, {env: {...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222'}});
+  const app = spawn(exe);
   for (let i = 0; i < 40; i++) {
     await wait(1000);
     try {
