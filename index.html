@@ -629,7 +629,7 @@ function readBackup(text) {
   const rows = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [], among = (v, all) => all.filter(x => Array.isArray(v) && v.includes(x));
   const recipe = id => RECIPES.some(r => r.id === id), base = seed(), known = n => typeof n === 'string' && Object.hasOwn(ING,n);
   const oneLot = l => ({id:txt(l.id,12) || uid(), name:txt(l.name,20), qty:num(l.qty,0,1e6,0), unit:txt(l.unit,6) || '개', loc:['냉장','냉동','실온'].includes(l.loc) ? l.loc : '냉장', exp:day(l.exp), est:!!l.est});
-  const lots = v => rows(v).map(oneLot).filter(l => l.name && l.qty > 0), s = d.set, k = d.cart;
+  const lots = v => rows(v).map(oneLot).filter(l => l.name && !(l.name in {}) && l.qty > 0), s = d.set, k = d.cart;
   const goods = k && recipe(k.rid) ? rows(k.items).filter(i => known(i.ing) && Number.isInteger(i.p) && ING[i.ing].p[i.p]).map(i => ({ing:i.ing, need:num(i.need,0,1e6,0), p:i.p, qty:num(i.qty,1,99,1)})) : [];
   return {
     lots:lots(d.lots),

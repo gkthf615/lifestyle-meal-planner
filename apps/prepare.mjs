@@ -22,7 +22,7 @@ for (const [pkg, file, from, to] of [
 }
 writeFileSync(join(www, 'fonts.css'), css);
 
-let html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+let html = readFileSync(join(here, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n'); // Windows는 줄바꿈을 바꿔서 받는다
 const swap = (a, b) => { if (html.split(a).length !== 2) throw new Error('바꿀 곳을 찾지 못했어요: ' + a); html = html.replace(a, () => b); };
 swap('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
 swap('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n', '');

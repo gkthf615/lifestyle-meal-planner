@@ -134,4 +134,4 @@ jobs:
         run: >-
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --title "식단 플래너 ${GITHUB_REF_NAME#v}"
           --notes "Windows, macOS, Android 앱이에요. 설치 방법은 https://gkthf615.github.io/lifestyle-meal-planner/download/ 에 있어요."
-          files/windows/MealPlanner-Setup.exe files/macos/MealPlanner.dmg files/android/MealPlanner-unsigned.apk
+          files/windows/MealPlanner-Setup.exe files/macos/MealPlanner.dmg files/android/MealPlanner-unsigned.apk files/*-test/*.png

@@ -30,10 +30,11 @@ def nodes(xml):
 
 def tap(text, last=False):
     for _ in range(6):
-        hit = [b for t, b in nodes(screen()) if text in t]
+        hit = [b for t, b in nodes(screen()) if text.lower() in t.lower()]
         if hit:
             b = hit[-1 if last else 0]; adb('shell', 'input', 'tap', str((b[0]+b[2])//2), str((b[1]+b[3])//2)); time.sleep(2); return
         time.sleep(2)
+    print([t for t, _ in nodes(screen()) if t]); shot('missing')
     raise SystemExit(f'::error::"{text}"을(를) 화면에서 찾지 못했어요')
 
 def seen(text): return any(text in t for t, _ in nodes(screen()))
@@ -53,7 +54,7 @@ adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(2); ok('뒤로 가기로 �
 adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(2); ok('뒤로 가기로 이전 화면', not seen('영수증 등록'))
 tap('설정', last=True); tap('시스템'); shot('system')
 ok('앱에서는 설치 안내를 숨김', not seen('앱으로 설치하기'))
-tap('데이터 내려받기'); time.sleep(3); shot('save'); tap('Save') if not seen('저장') else tap('저장', last=True); time.sleep(3)
+tap('데이터 내려받기'); time.sleep(3); shot('save'); tap('save', last=True); time.sleep(3)
 files = adb('shell', 'ls', '-la', '/sdcard/Download', '/sdcard/Documents', check=False); print(files); ok('데이터 파일 저장', '.json' in files, files[-300:])
 adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(5); shot('dark')
 adb('shell', 'am', 'force-stop', PKG); adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(8); shot('again'); ok('다시 켜기', seen('오늘의 추천'))
