@@ -2,10 +2,10 @@
 
 1. PaddleOCR 모델 (Apache License 2.0, https://github.com/PaddlePaddle/PaddleOCR)
    find.bin : PP-OCRv6 tiny detection (글자 위치 찾기)
-   read.bin : korean PP-OCRv5 mobile recognition (한글 읽기)
+   read1.bin + read2.bin : korean PP-OCRv5 mobile recognition (한글 읽기)
    dict.txt : 글자 사전
    ONNX 변환 파일: https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models (Apache License 2.0)
-   바꾼 점: 가중치를 16비트로 저장하고 gzip으로 묶었습니다.
+   바꾼 점: 가중치를 16비트로 저장하고 gzip으로 묶었습니다. read는 둘로 나눴습니다.
 
 2. ONNX Runtime Web 1.31.1 (MIT License, Copyright (c) Microsoft Corporation, https://github.com/microsoft/onnxruntime)
    ort.wasm.bundle.min.mjs, ort.bin(ort-wasm-simd-threaded.wasm을 gzip으로 묶은 파일)

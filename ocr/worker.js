@@ -5,8 +5,12 @@ import * as ort from './ort.wasm.bundle.min.mjs?v=2';
 let det, rec, chars;
 const say = (type, more) => postMessage({type, ...more});
 
-async function get(url, on) {
-  const res = await fetch(url); if (!res.ok) throw new Error('파일을 받지 못했어요: ' + url);
+// 큰 파일은 중간에 끊길 수 있어서 두 번까지 다시 받는다
+async function get(url, on, left = 2) {
+  try { return await once(url, on); } catch (e) { if (!left) throw new Error(`${url.split('/').pop().split('?')[0]} 받기 실패 (${e.message})`); await new Promise(ok => setTimeout(ok, (3-left)*700)); return get(url, on, left-1); }
+}
+async function once(url, on) {
+  const res = await fetch(url); if (!res.ok) throw new Error(res.status);
   const total = +res.headers.get('content-length') || 0, parts = []; let n = 0;
   for (const r = res.body.getReader();;) { const {done, value} = await r.read(); if (done) break; parts.push(value); n += value.length; on && on(n, total); }
   return new Blob(parts);
@@ -14,8 +18,9 @@ async function get(url, on) {
 
 async function load(cfg) {
   const sizes = cfg.files.map(f => f.size), all = sizes.reduce((a,b) => a+b, 0), got = sizes.map(() => 0);
-  const bufs = await Promise.all(cfg.files.map(async (f,i) => {
-    let b = await get(f.url, n => { got[i] = Math.min(n, sizes[i]); say('load', {part:got.reduce((a,b) => a+b, 0)/all}); });
+  const parts = await Promise.all(cfg.files.map((f,i) => get(f.url, n => { got[i] = Math.min(n, sizes[i]); say('load', {part:got.reduce((a,b) => a+b, 0)/all}); })));
+  // 4MB가 넘는 read는 둘로 나눠 받아 잇는다
+  const bufs = await Promise.all([parts[0], parts[1], new Blob([parts[2], parts[3]]), parts[4]].map(async b => {
     const h = new Uint8Array(await b.slice(0,2).arrayBuffer()); // 압축된 파일이면 푼다(서버가 미리 풀어 보내기도 한다)
     if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
     return b.arrayBuffer();
