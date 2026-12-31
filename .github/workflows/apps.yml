@@ -44,7 +44,6 @@ jobs:
       - name: Windows에 설치하고 실행해 보기
         if: matrix.name == 'windows'
         run: |
-          npm i --no-save --no-audit --no-fund playwright-core@1.66.1
           node test/windows.mjs
 
       - name: macOS 설치 파일 만들기

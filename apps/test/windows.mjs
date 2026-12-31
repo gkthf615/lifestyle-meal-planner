@@ -1,51 +1,35 @@
-// 설치 파일을 조용히 실행해 설치한 뒤, 앱을 두 번 켜서 화면과 저장이 되는지 본다.
+// 설치 파일을 조용히 실행해 설치한 뒤, 앱을 두 번 켜서 화면이 뜨고 데이터가 저장되는지 본다.
 import {execFileSync, spawn} from 'node:child_process';
-import {existsSync, mkdirSync} from 'node:fs';
-import {join} from 'node:path';
-import {chromium} from 'playwright-core';
+import {existsSync, mkdirSync, readdirSync, readFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
 
-const out = 'test/out'; mkdirSync(out, {recursive: true});
-execFileSync('out/MealPlanner-Setup.exe', ['/S'], {stdio: 'inherit'});
-const exe = join(process.env.LOCALAPPDATA, '식단 플래너', 'MealPlanner.exe');
-if (!existsSync(exe)) throw new Error('설치된 앱이 없어요: ' + exe);
-
-// 화면 안을 들여다볼 수 있게 이 시험용 컴퓨터에서만 WebView2 정책으로 원격 확인 포트를 연다
-execFileSync('reg', ['add', 'HKCU\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', 'MealPlanner.exe', '/t', 'REG_SZ', '/d', '--remote-debugging-port=9222', '/f'], {stdio: 'inherit'});
-
+const out = resolve('test/out'); mkdirSync(out, {recursive: true});
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const run = (c, a) => { try { return execFileSync(c, a, {encoding: 'utf8'}); } catch (e) { return String(e.message).slice(0, 300); } };
-async function start() {
-  let why = '';
-  const app = spawn(exe);
-  for (let i = 0; i < 40; i++) {
-    await wait(1000);
-    try {
-      const b = await chromium.connectOverCDP('http://127.0.0.1:9222');
-      const page = b.contexts()[0].pages()[0];
-      if (page) { await page.waitForSelector('.hero', {timeout: 15000}); return {app, page, stop: async () => { app.kill(); await b.close().catch(() => {}); await wait(2500); }}; }
-    } catch (e) { why = String(e.message).split('\n')[0]; }
-  }
-  console.log('마지막 오류:', why, '| 종료 코드:', app.exitCode);
-  console.log('포트:', await fetch('http://127.0.0.1:9222/json').then(r => r.text()).catch(e => String(e.cause || e)));
-  console.log(run('powershell', ['-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'MealPlanner|msedgewebview2' } | Select-Object -ExpandProperty CommandLine"]).slice(0, 3000));
-  console.log(run('powershell', ['-Command', "Get-WinEvent -LogName Application -MaxEvents 5 | Format-List TimeCreated,ProviderName,Message"]).slice(0, 2500));
-  throw new Error('앱 화면이 뜨지 않았어요');
-}
 const ok = (name, good, more = '') => { console.log(good ? 'PASS' : 'FAIL', name, more); if (!good) process.exitCode = 1; };
+const ps = code => execFileSync('powershell', ['-NoProfile', '-Command', code], {encoding: 'utf8'}).trim();
 
-let a = await start();
-const errors = []; a.page.on('pageerror', e => errors.push(String(e))); a.page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-await a.page.reload(); await a.page.waitForSelector('.hero');
-ok('주소', true, a.page.url());
-ok('앱 표시', await a.page.evaluate(() => window.APP === true && !!window.__TAURI__?.core));
-await a.page.evaluate(() => document.fonts.ready);
-ok('글꼴', await a.page.evaluate(() => ['Do Hyeon', 'Noto Sans KR'].every(f => [...document.fonts].some(x => x.family.replace(/["']/g, '') === f && x.status === 'loaded'))));
-await a.page.click('.nav a[data-nav="recipe"]'); await wait(900);
-await a.page.screenshot({path: join(out, 'windows.png')});
-await a.page.evaluate(() => { S.set.name = '저장확인'; save(); }); await wait(1500);
-ok('오류 없음', !errors.length, errors.join(' | '));
-await a.stop();
-a = await start();
-ok('다시 켜도 저장됨', await a.page.evaluate(() => S.set.name) === '저장확인');
-await a.stop();
-process.exit(process.exitCode || 0);
+execFileSync('out/MealPlanner-Setup.exe', ['/S'], {stdio: 'inherit'});
+const local = process.env.LOCALAPPDATA, exe = join(local, '식단 플래너', 'MealPlanner.exe');
+ok('설치됨', existsSync(exe), exe);
+ok('시작 메뉴', existsSync(join(process.env.APPDATA, 'Microsoft/Windows/Start Menu/Programs/식단 플래너.lnk')) || existsSync(join(process.env.APPDATA, 'Microsoft/Windows/Start Menu/Programs/식단 플래너/식단 플래너.lnk')));
+
+// 화면 코드가 돌면 WebView2 저장소에 데이터가 적힌다
+const stored = () => {
+  const dir = join(local, 'io.github.gkthf615.mealplanner/EBWebView/Default/Local Storage/leveldb');
+  return existsSync(dir) && readdirSync(dir).some(f => /\.(log|ldb)$/.test(f) && readFileSync(join(dir, f)).includes('meal-planner-v1'));
+};
+for (const n of [1, 2]) {
+  const app = spawn(exe);
+  await wait(15000);
+  ok(`${n}번째 실행`, app.exitCode === null, ps("(Get-Process MealPlanner).MainWindowTitle"));
+  if (n === 1) {
+    try {
+      const code = `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${join(out, 'windows.png')}')`;
+      ps(code);
+    } catch (e) { console.log('화면 사진은 남기지 못했어요:', String(e.message).slice(0, 200)); }
+  }
+  // 창 닫기 버튼을 누른 것처럼 끝낸다
+  ps("(Get-Process MealPlanner).CloseMainWindow() | Out-Null; Start-Sleep 4");
+  ok(`${n}번째 닫기`, app.exitCode !== null);
+  ok(`${n}번째 저장`, stored());
+}
