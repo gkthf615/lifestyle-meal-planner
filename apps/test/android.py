@@ -74,25 +74,30 @@ def press(label):
         time.sleep(2)
     print([t for t, _ in nodes(screen()) if t]); shot('missing'); return False
 def posted():
+    # 지금 떠 있는 알림만 본다 (dumpsys에는 지운 알림도 남는다)
+    if PKG not in adb('shell', 'cmd', 'notification', 'list', check=False): return ''
     d = adb('shell', 'dumpsys', 'notification', '--noredact', check=False)
     rec = [x for x in d.split('NotificationRecord(')[1:] if PKG in x[:300]]
     m = re.search(r'android\.title=String \((.*?)\)\n', rec[0]) if rec else None
-    return m.group(1) if m else ''
+    return m.group(1) if m else '?'
 def alarm():
     d = adb('shell', 'dumpsys', 'alarm', check=False)
-    i = d.find('Pending alarm'); m = re.search(r'RTC_WAKEUP #\d+: Alarm\{[^\n]*' + re.escape(PKG) + r'\}.*?origWhen=([\d-]+ [\d:.]+)[^\n]*?window=(\S+)', d[max(i, 0):], re.S)
-    return m.groups() if m else None
-clear = lambda: adb('shell', 'service', 'call', 'notification', '1', check=False)
+    for a in re.split(r'\n(?=\s*(?:RTC|ELAPSED)\w* #\d+: Alarm\{)', d)[1:]:
+        head = a[:1500]
+        if PKG in head.split('\n')[0]:
+            m = re.search(r'origWhen=([\d-]+ [\d:.]+).*?window=(\S+)', head); return m.groups() if m else (head[:400], '')
+    return None
 ok('처음에는 알림 꺼짐', seen('메뉴 알림') and not seen('알림 시간') and not alarm(), str(alarm()))
 press('켜짐'); shot('notice-ask'); ok('알림 허용 묻기', press('Allow'))
-ok('알림 켜짐', soon('알림 시간', 4)); shot('notice-on'); print('ALARM', alarm()); ok('예약됨', bool(alarm()) and ' 18:00' in alarm()[0], str(alarm()))
+ok('알림 켜짐', soon('알림 시간', 4)); shot('notice-on'); print('ALARM', alarm()); i = (d := adb('shell', 'dumpsys', 'alarm', check=False)).find(PKG + '.NOTICE'); print('DUMP', d[max(0, i-300):i+500])
+ok('예약됨', bool(alarm()) and ' 18:00' in alarm()[0], str(alarm()))
 press('지금 받아 보기'); t = posted(); print('TITLE', t); ok('지금 받아 보기', '기한' in t, t)
 adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(3); shot('notice-shade'); adb('shell', 'cmd', 'statusbar', 'collapse'); time.sleep(2)
 press('정각에 받기'); shot('notice-exact'); adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(2)
 adb('shell', 'appops', 'set', PKG, 'SCHEDULE_EXACT_ALARM', 'allow'); time.sleep(3); print('EXACT', alarm())
 adb('shell', 'input', 'keyevent', 'HOME'); time.sleep(1); adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(4)
 ok('정각 허용이 화면에 보임', not seen('정각에 받기')); shot('notice-exact-on')
-adb('root'); time.sleep(4); adb('wait-for-device'); adb('shell', 'settings', 'put', 'global', 'auto_time', '0'); adb('shell', 'cmd', 'notification', 'cancel_all', check=False)
+adb('root'); time.sleep(4); adb('wait-for-device'); adb('shell', 'settings', 'put', 'global', 'auto_time', '0')
 adb('shell', 'am', 'force-stop', 'com.android.settings', check=False)
 adb('shell', 'input', 'keyevent', 'HOME'); time.sleep(1)
 day = lambda n: adb('shell', 'date', '-d', f'@{int(adb("shell", "date", "+%s")) + 86400*n}', '+%m%d').strip()
