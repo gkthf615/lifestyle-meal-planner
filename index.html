@@ -2572,12 +2572,17 @@ function viewSettings() {
 
 /* ───────── 영수증 읽기 ─────────
    ocr/ 폴더의 도구(ocr/LICENSES.txt)를 처음 쓸 때 받아서 이 기기 안에서만 읽는다. 설치용 앱에는 아직 들어 있지 않다. */
-const OCR = '3', OCR_FILES = [['ort.bin',3799557],['find.bin',826985],['read1.bin',2142494],['read2.bin',2142495],['dict.txt',47452]], ocr = f => new URL(`ocr/${f}?v=${OCR}`, location.href.split('#')[0]).href;
+const OCR = '4', OCR_FILES = [['ort.bin',3799557],['find.bin',826985],['read1.bin',2142494],['read2.bin',2142495],['dict.txt',47452]], ocr = (f, v = OCR) => new URL(`ocr/${f}?v=${v}`, location.href.split('#')[0]).href;
 const canRead = !window.APP && /^https?:$/.test(location.protocol) && ['Worker','WebAssembly','OffscreenCanvas','DecompressionStream','createImageBitmap'].every(k => k in window);
 let reader = null, readerHere = false, codeP = null, readerRest = 0;
 if (canRead && 'caches' in window) caches.match(ocr('read2.bin')).then(x => { if (x) { readerHere = true; if (ui.sub === 'receipt' && !ui.receipt.busy) render(); } }).catch(() => {});
 const readText = b => b.step === 'load' ? (b.part < 1 ? `글자 읽는 도구를 받고 있어요 (${(b.part*9).toFixed(1)} / 9MB)` : '글자 읽는 도구를 준비하고 있어요') : b.step === 'find' ? '사진에서 글자를 찾고 있어요' : `글자를 읽고 있어요 (${Math.round(b.part*100)}%)`;
-const readerCode = () => codeP ||= Promise.all([import(ocr('receipt.js')), fetch(ocr('words.json')).then(r => { if (!r.ok) throw new Error('words'); return r.json(); })]).then(([m,w]) => { m.setWords(w); return m; }).catch(e => { codeP = null; throw e; });
+// 끊기면 두 번까지 다시 받는다. 받은 파일은 저장되므로 뒤이어 import나 Worker가 같은 주소를 바로 연다
+async function pull(url, as = 'text', left = 2) {
+  try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return await r[as](); }
+  catch (e) { if (!left) throw new Error(`${url.split('/').pop().split('?')[0]} 받기 실패 (${e.message})`); await new Promise(ok => setTimeout(ok, (3-left)*700)); return pull(url, as, left-1); }
+}
+const readerCode = () => codeP ||= (async () => { const words = await pull(ocr('words.json'), 'json'); await pull(ocr('receipt.js')); const m = await import(ocr('receipt.js')); m.setWords(words); return m; })().catch(e => { codeP = null; throw e; });
 function closeReader() { if (reader) { reader.w.terminate(); reader.no(new Error('stop')); reader = null; } }
 function openReader(on) {
   clearTimeout(readerRest); if (reader) { reader.on = on; return reader.ready; }
@@ -2591,7 +2596,9 @@ async function readReceipt() {
   const rc = ui.receipt, busy = rc.busy = {step:'load', part:readerHere ? 1 : 0}, live = () => ui.receipt === rc && rc.busy === busy; rc.msg = ''; render(); window.scrollTo(0,0);
   const show = (step, part) => { if (!live()) return; Object.assign(busy, {step, part}); const t = $('#ocrt'), s = readText(busy); if (!t) return; if (t.textContent !== s) t.textContent = s; $('#ocrb').style.transform = `scaleX(${part})`; };
   try {
-    const [code] = await Promise.all([readerCode(), openReader(d => d.type === 'load' ? show('load', readerHere ? 1 : d.part) : show('read', d.step === 'find' ? 0 : d.part))]); if (!live()) return;
+    const code = await readerCode(); if (!live()) return;
+    if (!reader) { await pull(ocr('worker.js')); await pull(ocr('ort.wasm.bundle.min.mjs', 2)); if (!live()) return; }
+    await openReader(d => d.type === 'load' ? show('load', readerHere ? 1 : d.part) : show('read', d.step === 'find' ? 0 : d.part)); if (!live()) return;
     show('find', .02);
     const got = await new Promise((ok,no) => { reader.ok = ok; reader.no = no; reader.w.postMessage({type:'run', blob:rc.file}); }); if (!live()) return;
     const rows = code.parse(got.lines, ING).map(r => ({...r, exp:r.name ? plus(ING[r.name].shelf) : ''}));
