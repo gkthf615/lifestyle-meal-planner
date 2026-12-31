@@ -171,6 +171,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void theme(boolean dark) {
             runOnUiThread(() -> {
+                tellInsets(); // 화면이 막 열렸을 때도 여기를 거치므로 가려지는 높이를 다시 알려 준다
                 web.setBackgroundColor(dark ? 0xFF0A150D : 0xFFEEF8EB);
                 if (Build.VERSION.SDK_INT >= 30) {
                     int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
@@ -219,7 +220,7 @@ public class MainActivity extends Activity {
         }
 
         @Override
-        public void onPageCommitVisible(WebView view, String url) {
+        public void onPageFinished(WebView view, String url) {
             tellInsets();
         }
     }
