@@ -30,6 +30,7 @@ for (const n of [1, 2]) {
   }
   // 창 닫기 버튼을 누른 것처럼 끝낸다
   ps("(Get-Process MealPlanner).CloseMainWindow() | Out-Null; Start-Sleep 4");
+  await wait(1000);
   ok(`${n}번째 닫기`, app.exitCode !== null);
   ok(`${n}번째 저장`, stored());
 }
