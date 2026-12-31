@@ -65,6 +65,59 @@ tap('설정', last=True); tap('시스템'); shot('system')
 ok('앱에서는 설치 안내를 숨김', not seen('앱으로 설치하기'))
 tap('데이터 내려받기'); time.sleep(3); shot('save'); tap('save', last=True); time.sleep(3)
 files = adb('shell', 'ls', '-la', '/sdcard/Download', '/sdcard/Documents', check=False); print(files); ok('데이터 파일 저장', '.json' in files, files[-300:])
+
+# ── 메뉴 알림: 켜기, 지금 받아 보기, 정한 시간에 뜨기, 눌러서 열기, 휴대폰을 껐다 켜도 남아 있기
+def press(label):
+    for _ in range(6):
+        hit = [b for t, b in nodes(screen()) if t.strip().lower() == label.lower()]
+        if hit: b = hit[-1]; adb('shell', 'input', 'tap', str((b[0]+b[2])//2), str((b[1]+b[3])//2)); time.sleep(3); return True
+        time.sleep(2)
+    print([t for t, _ in nodes(screen()) if t]); shot('missing'); return False
+def posted():
+    d = adb('shell', 'dumpsys', 'notification', '--noredact', check=False)
+    rec = [x for x in d.split('NotificationRecord(')[1:] if PKG in x[:300]]
+    m = re.search(r'android\.title=String \((.*?)\)\n', rec[0]) if rec else None
+    return m.group(1) if m else ''
+def alarm():
+    d = adb('shell', 'dumpsys', 'alarm', check=False)
+    i = d.find('Pending alarm'); m = re.search(r'RTC_WAKEUP #\d+: Alarm\{[^\n]*' + re.escape(PKG) + r'\}.*?origWhen=([\d-]+ [\d:.]+)[^\n]*?window=(\S+)', d[max(i, 0):], re.S)
+    return m.groups() if m else None
+clear = lambda: adb('shell', 'service', 'call', 'notification', '1', check=False)
+ok('처음에는 알림 꺼짐', seen('메뉴 알림') and not seen('알림 시간') and not alarm(), str(alarm()))
+press('켜짐'); shot('notice-ask'); ok('알림 허용 묻기', press('Allow'))
+ok('알림 켜짐', soon('알림 시간', 4)); shot('notice-on'); print('ALARM', alarm()); ok('예약됨', bool(alarm()) and ' 18:00' in alarm()[0], str(alarm()))
+press('지금 받아 보기'); t = posted(); print('TITLE', t); ok('지금 받아 보기', '기한' in t, t)
+adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(3); shot('notice-shade'); adb('shell', 'cmd', 'statusbar', 'collapse'); time.sleep(2)
+press('정각에 받기'); shot('notice-exact'); adb('shell', 'input', 'keyevent', 'BACK'); time.sleep(2)
+adb('shell', 'appops', 'set', PKG, 'SCHEDULE_EXACT_ALARM', 'allow'); time.sleep(3); print('EXACT', alarm())
+adb('shell', 'input', 'keyevent', 'HOME'); time.sleep(1); adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity'); time.sleep(4)
+ok('정각 허용이 화면에 보임', not seen('정각에 받기')); shot('notice-exact-on')
+adb('root'); time.sleep(4); adb('wait-for-device'); adb('shell', 'settings', 'put', 'global', 'auto_time', '0'); adb('shell', 'cmd', 'notification', 'cancel_all', check=False)
+adb('shell', 'am', 'force-stop', 'com.android.settings', check=False)
+adb('shell', 'input', 'keyevent', 'HOME'); time.sleep(1)
+day = lambda n: adb('shell', 'date', '-d', f'@{int(adb("shell", "date", "+%s")) + 86400*n}', '+%m%d').strip()
+def at(n, hm):
+    d = adb('shell', 'date', '-d', f'@{int(adb("shell", "date", "+%s")) + 86400*n}', '+%Y-%m-%d').strip()
+    adb('shell', 'date', '-s', f'"{d} {hm}"', check=False); time.sleep(3); print('NOW', adb('shell', 'date').strip(), 'ALARM', alarm())
+def wait(old, tries=20):
+    for _ in range(tries):
+        t = posted()
+        if t and t != old: return t
+        time.sleep(3)
+    return posted()
+before = posted(); print('BEFORE', before)
+at(1, '17:59:45'); t = wait(before); ok('다음 날 정한 시간에 뜸', '기한' in t and t != before, f'{before} -> {t}')
+ok('그다음 날도 예약됨', bool(alarm()) and ' 18:00' in alarm()[0], str(alarm()))
+adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(3); shot('notice-fired'); tap(t[:6]); time.sleep(4); shot('notice-open')
+ok('누르면 오늘의 추천', soon('요리했어요', 5)); ok('누른 알림은 사라짐', not posted(), posted())
+at(20, '17:59:45'); t = wait(''); print('LATE', t); ok('오래 안 열면 기본 문구', '골라 볼까요' in t, t)
+adb('reboot'); time.sleep(15); adb('wait-for-device')
+for _ in range(60):
+    if adb('shell', 'getprop', 'sys.boot_completed', check=False).strip() == '1': break
+    time.sleep(3)
+time.sleep(25); ok('껐다 켜도 예약이 남음', bool(alarm()), str(alarm())); adb('shell', 'input', 'keyevent', '82'); time.sleep(2)
+adb('logcat', '-c', check=False)
+adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(12); tap('설정', last=True); tap('시스템'); press('꺼짐'); ok('끄면 예약도 사라짐', not alarm(), str(alarm()))
 adb('shell', 'cmd', 'uimode', 'night', 'yes'); time.sleep(5); shot('dark')
 adb('shell', 'am', 'force-stop', PKG); adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(10); shot('again'); ok('다시 켜기', soon('오늘의 추천') or soon('냉장고', 1))
 crash = adb('logcat', '-d', '-s', 'AndroidRuntime:E', check=False); ok('멈춤 없음', PKG not in crash, crash[-600:])

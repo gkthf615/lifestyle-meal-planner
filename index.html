@@ -168,7 +168,7 @@ details[open]>.in{animation:reveal var(--slow) var(--out)}
 /* 폼 */
 .f{margin-bottom:1.25rem}.f:last-child{margin-bottom:0}
 .f>label,.lbl{display:block;font-weight:700;margin-bottom:.45rem}
-input[type=search],input[type=text],input[type=number],input[type=date],select{width:100%;min-height:48px;padding:.6rem .8rem;border:1.5px solid var(--field);border-radius:var(--r-s);background-color:var(--card);font-size:1rem}
+input[type=search],input[type=text],input[type=number],input[type=date],input[type=time],select{width:100%;min-height:48px;padding:.6rem .8rem;border:1.5px solid var(--field);border-radius:var(--r-s);background-color:var(--card);font-size:1rem}
 input[aria-invalid="true"]{border-color:var(--bad)}
 select{appearance:none;-webkit-appearance:none;padding-right:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23668077' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;background-size:20px}
 input[type=range]{width:100%;height:44px;accent-color:var(--primary);cursor:pointer}
@@ -1912,7 +1912,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const won = n => '₩' + n.toLocaleString('ko-KR');
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const plus = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return iso(d); };
-const left = exp => { const [y,m,d] = exp.split('-').map(Number), t = new Date(); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())) / 864e5); };
+let dayShift = 0; // 알림 문구를 미리 적을 때만 며칠 뒤를 오늘로 본다
+const left = exp => { const [y,m,d] = exp.split('-').map(Number), t = new Date(); if (dayShift) t.setDate(t.getDate()+dayShift); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())) / 864e5); };
 const leftText = d => d < 0 ? `${-d}일 지남` : d === 0 ? '오늘까지' : `${d}일 남음`;
 const level = d => d < 0 ? 'bad' : d <= SOON ? 'warn' : '';
 const round = n => Math.round(n*100)/100;
@@ -1933,7 +1934,7 @@ if (!S || !S.lots || !S.set) S = seed();
 S.serv = S.serv || 1; // 이전 버전에서 저장한 데이터도 그대로 쓴다
 const ui = {page:'home',sub:'',rec:0,cond:false,receipt:{url:'',rows:S.draft || null}};
 let undoState = null;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { canSave = false; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { canSave = false; } planNotice(); };
 // 내려받아 둔 파일을 읽는다. 아는 항목만 골라 담고, 모르는 값이나 태그로 쓰일 글자는 버린다.
 function readBackup(text) {
   let d; try { d = JSON.parse(text); } catch(e) { return null; }
@@ -2061,6 +2062,29 @@ function uncook(id) {
   h.used.forEach(u => addLot(u.name, u.qty, u.exp, u.loc, u.est, u.unit));
   S.stats.done = Math.max(0, S.stats.done - h.done); S.history = S.history.filter(x => x.id !== id);
   return h;
+}
+
+/* ───────── 메뉴 알림: 안드로이드 앱에서만 쓴다 ─────────
+   앱이 꺼져 있을 때도 뜨도록 앞으로 14일 동안 띄울 문구를 미리 적어 휴대폰에 맡긴다. 냉장고가 바뀌면 다시 적는다. */
+const NOTICE_DAYS = 14;
+function notice() { try { return window.NativeApp && NativeApp.notice ? JSON.parse(NativeApp.notice()) : null; } catch(e) { return null; } }
+function noticeText() {
+  if (!S.lots.some(l => left(l.exp) >= 0)) return {t:'냉장고가 비어 있어요', b:'장 본 재료를 넣으면 메뉴를 추천해 드려요.'};
+  const soon = soonLots(), a = recommend().pass[0], d = soon.length ? left(soon[0].exp) : 0;
+  return {t:soon.length ? `${soon[0].name} 기한이 ${d === 0 ? '오늘까지예요' : d === 1 ? '내일까지예요' : `${d}일 남았어요`}` : '오늘 메뉴를 골라 볼까요?',
+    b:a ? `추천 메뉴: ${a.r.n}, ${timeText(a.r)}${a.soon.length ? `\n먼저 쓸 재료: ${a.soon.map(x => x[0]).join(', ')}` : ''}` : '조건에 맞는 메뉴가 없어요. 앱에서 조리 시간을 늘려 보세요.'};
+}
+function noticePlan() {
+  const out = {};
+  try { for (dayShift = 0; dayShift < NOTICE_DAYS; dayShift++) out[plus(dayShift)] = noticeText(); } finally { dayShift = 0; }
+  return out;
+}
+let noticeTimer = 0;
+function planNotice(now) {
+  if (!window.NativeApp) return;
+  clearTimeout(noticeTimer); noticeTimer = 0;
+  const run = () => { noticeTimer = 0; const n = notice(); if (n && n.on) NativeApp.plan(JSON.stringify(noticePlan())); };
+  now ? run() : noticeTimer = setTimeout(run, 800);
 }
 
 /* ───────── 음식 그림: 위에서 본 접시를 재료 조각으로 조립한다 (직접 그린 SVG) ───────── */
@@ -2521,15 +2545,27 @@ function viewSettings() {
     <div class="f"><label for="t2">최대 조리 시간 <span class="val"><span class="tval num">${s.max}</span>분</span></label><input type="range" id="t2" min="5" max="60" step="5" value="${s.max}" data-act="max"></div>
     <div class="f"><label for="nm">이름</label><input type="text" id="nm" maxlength="20" value="${esc(s.name)}" data-act="name" autocomplete="nickname"></div></div><p class="foot">바꾸면 바로 저장되고 추천과 장바구니에 적용돼요.</p>`;
   else if (t === 'sys') body = `<div class="stack"><div class="panel pad"><span class="lbl">화면 테마</span><div class="seg">${[['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v,n]) => `<button data-act="theme" data-v="${v}" aria-pressed="${s.theme === v}">${n}</button>`).join('')}</div></div>
-    <div class="panel"><button class="row" data-act="reset"><span class="tile">${ic('rotate-ccw')}</span><span class="mid"><b>시연 데이터로 되돌리기</b><br><span class="tag">발표 전에 누르면 기한이 오늘 기준으로 맞춰져요</span></span>${ic('chevron-right','s chev')}</button><button class="row" data-act="export"><span class="tile">${ic('download')}</span><span class="mid"><b>데이터 내려받기</b><br><span class="tag">파일 하나로 저장해요</span></span>${ic('chevron-right','s chev')}</button><button class="row" data-act="import"><span class="tile">${ic('upload')}</span><span class="mid"><b>데이터 불러오기</b><br><span class="tag">다른 기기에서 내려받은 파일을 열어요</span></span>${ic('chevron-right','s chev')}</button><input type="file" id="backup" accept=".json,application/json" hidden></div>
+    ${noticePanel()}<div class="panel"><button class="row" data-act="reset"><span class="tile">${ic('rotate-ccw')}</span><span class="mid"><b>시연 데이터로 되돌리기</b><br><span class="tag">발표 전에 누르면 기한이 오늘 기준으로 맞춰져요</span></span>${ic('chevron-right','s chev')}</button><button class="row" data-act="export"><span class="tile">${ic('download')}</span><span class="mid"><b>데이터 내려받기</b><br><span class="tag">파일 하나로 저장해요</span></span>${ic('chevron-right','s chev')}</button><button class="row" data-act="import"><span class="tile">${ic('upload')}</span><span class="mid"><b>데이터 불러오기</b><br><span class="tag">다른 기기에서 내려받은 파일을 열어요</span></span>${ic('chevron-right','s chev')}</button><input type="file" id="backup" accept=".json,application/json" hidden></div>
     ${installed ? '' : `<div class="panel"><a class="row" href="download/"><span class="tile">${ic('monitor-smartphone')}</span><span class="mid"><b>앱으로 설치하기</b><br><span class="tag">휴대폰과 PC에서 앱으로 열어요</span></span>${ic('chevron-right','s chev')}</a></div>`}
     <div class="panel"><button class="row" data-act="clear"><span class="tile bad">${ic('trash-2')}</span><span class="mid"><b style="color:var(--bad)">냉장고 비우기</b><br><span class="tag">식재료 ${names().length}가지를 모두 지워요</span></span>${ic('chevron-right','s chev')}</button></div></div>
     <p class="foot">${canSave ? `데이터는 이 ${installed ? '기기' : '브라우저'}에만 저장돼요. 다른 기기로 옮기려면 내려받은 파일을 그 기기에서 불러오세요.` : '이 미리보기에서는 저장이 안 돼요. 웹사이트 주소로 열면 저장돼요.'}</p>`;
   else body = `<div class="stack"><div class="panel pad"><h3>이렇게 써요</h3><ol class="steps" style="margin-top:.5rem">${['영수증 사진을 올리고 인식 결과를 확인해요.','남은 기한과 오늘 상태에 맞춰 메뉴를 추천받아요.','부족한 재료가 담기면 확인하고 승인해요.','요리한 뒤 ‘요리했어요’를 누르면 쓴 재료가 빠져요.'].map(x => `<li><span>${x}</span></li>`).join('')}</ol></div>
     <div>${[['기한은 어떻게 정해지나요?','영수증에는 날짜가 없어서 식재료별 보관일로 추정하고 ‘예상 기한’이라고 표시해요. 포장지 날짜로 고치면 표시가 사라져요.'],['같은 재료를 또 사면 합쳐지나요?','기한이 다르면 따로 관리해요. 요리할 때는 먼저 끝나는 것부터 빠져요.'],['알레르기는 어디까지 반영되나요?','추천 메뉴와 장바구니 상품에서 모두 빠져요. 다만 제품마다 성분이 다르니 포장지 표시도 꼭 확인하세요.'],['요리했어요를 잘못 눌렀어요','식단의 ‘최근 요리’에서 언제든 되돌릴 수 있어요. 쓴 재료가 원래 기한 그대로 돌아가요.'],['장바구니 상품을 바꿀 수 있나요?','장보기 화면에서 상품과 수량을 바꾸거나 뺄 수 있어요.']].map(q => `<details class="panel" style="margin-bottom:.6rem"><summary>${q[0]}${ic('chevron-down','s chev')}</summary><p class="in">${q[1]}</p></details>`).join('')}</div></div>
-    <p class="foot">버전 1.11.0 · 2026-12-31 업데이트<br>아이콘 Lucide(ISC), Tabler(MIT) · 글꼴 Do Hyeon, Noto Sans KR(OFL)<br>레시피 일부는 RecipeSage, 새미네부엌(샘표), 식품의약품안전처 조리식품의 레시피 DB(공공데이터)를 참고했어요. 원본 링크는 각 레시피 아래에 있어요.</p>`;
+    <p class="foot">버전 1.12.0 · 2026-12-31 업데이트<br>아이콘 Lucide(ISC), Tabler(MIT) · 글꼴 Do Hyeon, Noto Sans KR(OFL)<br>레시피 일부는 RecipeSage, 새미네부엌(샘표), 식품의약품안전처 조리식품의 레시피 DB(공공데이터)를 참고했어요. 원본 링크는 각 레시피 아래에 있어요.</p>`;
   return `<div class="narrow">${head('설정',`${esc(s.name)}님에게 맞는 조건을 정해요`)}<div class="seg tabs" style="margin-bottom:1.25rem">${[['me','내 조건'],['sys','시스템'],['info','도움말']].map(([v,n]) => `<a href="#settings/${v}" ${t === v ? 'aria-current="true"' : ''}>${n}</a>`).join('')}</div>${body}</div>`;
 }
+
+function noticePanel() {
+  const n = notice(); if (!n) return '';
+  const on = n.on && n.allowed;
+  return `<div class="panel pad" id="notice"><span class="lbl">메뉴 알림</span><div class="seg" role="group" aria-label="메뉴 알림">${[['','꺼짐'],['1','켜짐']].map(([v,t]) => `<button data-act="notice" data-v="${v}" aria-pressed="${on === !!v}">${t}</button>`).join('')}</div>
+    ${on ? `<div class="f" style="margin-top:1rem"><label for="nt">알림 시간</label><input type="time" id="nt" value="${n.time}" data-act="noticetime" required></div>` : ''}
+    <p class="help">${n.on && !n.allowed ? '휴대폰 설정에서 식단 플래너 알림이 꺼져 있어요. 알림을 허용하면 바로 켜져요.' : on ? '매일 이 시간에 먼저 써야 할 재료와 추천 메뉴를 알려 드려요. 문구는 이 휴대폰 안에서만 만들어요.' : '매일 정한 시간에 먼저 써야 할 재료와 추천 메뉴를 알려 드려요.'}${on && !n.exact ? ' 휴대폰이 배터리를 아끼느라 조금 늦게 올 수 있어요.' : ''}</p>
+    ${n.on && !n.allowed ? '<div class="acts" style="margin-top:1rem"><button class="btn pri" data-act="noticeopen" data-v="app">알림 허용하러 가기</button></div>' : on ? `<div class="acts" style="margin-top:1rem"><button class="btn sec" data-act="noticetest">지금 받아 보기</button>${n.exact ? '' : '<button class="btn sec" data-act="noticeopen" data-v="exact">정각에 받기</button>'}</div>` : ''}</div>`;
+}
+// 안드로이드 앱이 부르는 두 가지: 알림 설정이 바뀌었을 때, 알림을 눌러 들어왔을 때
+window.noticeChanged = () => { planNotice(true); if (ui.page === 'settings' && ui.sub === 'sys') render(); };
+window.openMenu = () => { ui.rec = 0; if (dlg.open) dlg.close(); go('recipe'); };
 
 const installed = window.APP || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const VIEWS = {home:viewHome,fridge:viewFridge,recipe:viewRecipe,shopping:viewShopping,settings:viewSettings};
@@ -2668,6 +2704,9 @@ const CLICK = {
   got:e => { snapshot(); const o = S.orders.find(x => x.id === e.id); o.got = true; o.items.forEach(i => addLot(i.ing, i.size*i.qty, plus(ING[i.ing].shelf), ING[i.ing].loc, true, unit(i.ing))); commit(); toast('냉장고에 넣었어요.', true); },
   cancelorder:e => { snapshot(); S.orders = S.orders.filter(x => x.id !== e.id); commit(); toast('주문을 취소했어요.', true); },
   theme:e => { S.set.theme = e.v; applyTheme(); commit(); },
+  notice:e => NativeApp.setNotice(!!e.v, notice().time), // 바뀐 상태는 앱이 noticeChanged로 알려 준다
+  noticeopen:e => NativeApp.openNotice(e.v),
+  noticetest:() => { planNotice(true); NativeApp.testNotice(); toast('알림을 보냈어요. 화면 위쪽을 내려 보세요.'); },
   clear:() => confirmBox('냉장고를 비울까요?', `<p>식재료 ${names().length}가지를 모두 지워요.</p>`, 'clearok', '냉장고 비우기', 'del'),
   clearok:() => { snapshot(); S.lots = []; dlg.close(); commit(); toast('냉장고를 비웠어요.', true); },
   reset:() => confirmBox('시연 데이터로 되돌릴까요?', '<p>냉장고, 장바구니, 설정, 기록이 처음 상태로 바뀌어요.</p>', 'resetok', '시연 데이터로'),
@@ -2694,6 +2733,7 @@ const toggle = (arr, v, on) => on ? [...new Set([...arr, v])] : arr.filter(x => 
 const CHANGE = {
   max:el => { S.set.max = +el.value; ui.rec = 0; commit(); },
   slot:el => { S.cart.slot = +el.value; commit(); },
+  noticetime:el => { if (!el.value) { el.value = notice().time; return; } NativeApp.setNotice(true, el.value); toast(`매일 ${el.value}에 알려 드릴게요.`); },
   prod:el => { const it = S.cart.items[el.dataset.i]; it.p = +el.value; it.qty = Math.max(1, Math.ceil(it.need/ING[it.ing].p[it.p][1])); commit(); },
   name:el => { S.set.name = el.value.trim() || '학생'; save(); toast('저장했어요.'); },
   al:el => { S.set.al = toggle(S.set.al, el.value, el.checked); recheckCart(); },

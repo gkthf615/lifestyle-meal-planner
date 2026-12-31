@@ -1,5 +1,6 @@
 package io.github.gkthf615.mealplanner;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -8,6 +9,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -35,6 +37,7 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final int PICK_FILE = 1;
     private static final int SAVE_FILE = 2;
+    private static final int ASK_NOTICE = 3;
 
     private FrameLayout root;
     private WebView web;
@@ -62,7 +65,36 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "NativeApp");
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new Files());
-        if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+        if (state == null || web.restoreState(state) == null) {
+            web.loadUrl(getIntent().getBooleanExtra(Notice.OPEN_MENU, false) ? HOME + "#recipe" : HOME);
+        }
+        Notice.schedule(this);
+    }
+
+    /** 앱이 떠 있을 때 알림을 누르면 오늘의 추천으로 옮긴다. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra(Notice.OPEN_MENU, false)) call("openMenu");
+    }
+
+    /** 휴대폰 설정에서 알림을 켜거나 끄고 돌아왔을 때 화면에 바로 보이게 한다. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Notice.schedule(this);
+        call("noticeChanged");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == ASK_NOTICE) call("noticeChanged");
+    }
+
+    /** 웹 화면이 만들어 둔 함수를 부른다. 아직 다 열리지 않았으면 아무 일도 하지 않는다. */
+    private void call(String name) {
+        web.evaluateJavascript("window." + name + "&&window." + name + "()", null);
     }
 
     @Override
@@ -157,7 +189,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 웹 화면에서 부르는 기능: 파일로 저장하기, 테마 알려 주기. */
+    /** 웹 화면에서 부르는 기능: 파일로 저장하기, 테마 알려 주기, 메뉴 알림. */
     private class Bridge {
         @JavascriptInterface
         public void save(String name, String text) {
@@ -165,6 +197,47 @@ public class MainActivity extends Activity {
                 saving = text;
                 open(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE_FILE);
+            });
+        }
+
+        @JavascriptInterface
+        public String notice() {
+            return Notice.state(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void plan(String json) {
+            Notice.plan(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void testNotice() {
+            Notice.show(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setNotice(boolean on, String time) {
+            runOnUiThread(() -> {
+                Notice.set(MainActivity.this, on, time);
+                if (on && Build.VERSION.SDK_INT >= 33 && !Notice.allowed(MainActivity.this)) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTICE);
+                }
+                call("noticeChanged");
+            });
+        }
+
+        /** 휴대폰 설정 열기: app은 알림 허용, exact는 정각 알림 허용. */
+        @JavascriptInterface
+        public void openNotice(String what) {
+            runOnUiThread(() -> {
+                Intent to = "exact".equals(what) && Build.VERSION.SDK_INT >= 31
+                        ? new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))
+                        : new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                try {
+                    startActivity(to);
+                } catch (ActivityNotFoundException e) {
+                    toast(R.string.no_app);
+                }
             });
         }
 

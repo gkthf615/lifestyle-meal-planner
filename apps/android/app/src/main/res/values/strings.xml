@@ -3,5 +3,8 @@
     <string name="app_name">식단 플래너</string>
     <string name="saved">파일로 저장했어요</string>
     <string name="save_failed">저장하지 못했어요</string>
+    <string name="notice_channel">메뉴 알림</string>
+    <string name="notice_title">오늘 메뉴를 골라 볼까요?</string>
+    <string name="notice_body">냉장고 재료로 만들 수 있는 메뉴를 보여 드려요.</string>
     <string name="no_app">열 수 있는 앱이 없어요</string>
 </resources>
