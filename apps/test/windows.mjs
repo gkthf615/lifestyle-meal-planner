@@ -10,7 +10,9 @@ const exe = join(process.env.LOCALAPPDATA, '식단 플래너', 'MealPlanner.exe'
 if (!existsSync(exe)) throw new Error('설치된 앱이 없어요: ' + exe);
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const run = (c, a) => { try { return execFileSync(c, a, {encoding: 'utf8'}); } catch (e) { return String(e.message).slice(0, 300); } };
 async function start() {
+  let why = '';
   const app = spawn(exe, {env: {...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222'}});
   for (let i = 0; i < 40; i++) {
     await wait(1000);
@@ -18,8 +20,12 @@ async function start() {
       const b = await chromium.connectOverCDP('http://127.0.0.1:9222');
       const page = b.contexts()[0].pages()[0];
       if (page) { await page.waitForSelector('.hero', {timeout: 15000}); return {app, page, stop: async () => { app.kill(); await b.close().catch(() => {}); await wait(2500); }}; }
-    } catch { /* 아직 켜지는 중 */ }
+    } catch (e) { why = String(e.message).split('\n')[0]; }
   }
+  console.log('마지막 오류:', why, '| 종료 코드:', app.exitCode);
+  console.log('포트:', await fetch('http://127.0.0.1:9222/json').then(r => r.text()).catch(e => String(e.cause || e)));
+  console.log(run('powershell', ['-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'MealPlanner|msedgewebview2' } | Select-Object -ExpandProperty CommandLine"]).slice(0, 3000));
+  console.log(run('powershell', ['-Command', "Get-WinEvent -LogName Application -MaxEvents 5 | Format-List TimeCreated,ProviderName,Message"]).slice(0, 2500));
   throw new Error('앱 화면이 뜨지 않았어요');
 }
 const ok = (name, good, more = '') => { console.log(good ? 'PASS' : 'FAIL', name, more); if (!good) process.exitCode = 1; };
